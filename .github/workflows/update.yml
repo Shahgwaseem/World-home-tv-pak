@@ -1,0 +1,28 @@
+name: Update WORLD HOME TV PAK
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-playlist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download channel playlist
+        run: |
+          curl -fL "https://iptv-org.github.io/iptv/index.category.m3u" -o playlist.m3u
+          head -n 1 playlist.m3u | grep -q "#EXTM3U"
+
+      - name: Save updated playlist
+        run: |
+          git config user.name "WORLD HOME TV"
+          git config user.email "actions@github.com"
+          git add playlist.m3u
+          git diff --cached --quiet || (git commit -m "Update WORLD HOME TV playlist" && git push)
